@@ -36,16 +36,11 @@ export function registerGameRoom(io: Server): void {
 
     players.set(socket.id, player);
 
+    // Send snapshot of all current players (including self) to the new joiner
+    socket.emit('player:snapshot', { players: Array.from(players.values()) });
+
     // Broadcast new arrival to everyone else
     socket.broadcast.emit('player:join', player);
-
-    // Defer snapshot by 100ms so the client-side 'connect' handler finishes
-    // and registers its 'player:snapshot' listener before the event arrives.
-    // (On Windows, setTimeout(0) fires before the remote client processes its
-    //  connect event, so a small delay is required.)
-    setTimeout(() => {
-      socket.emit('player:snapshot', { players: Array.from(players.values()) });
-    }, 100);
 
     socket.on('disconnect', () => {
       players.delete(socket.id);

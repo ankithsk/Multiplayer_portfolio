@@ -17,12 +17,26 @@ function startServer(): Promise<{ io: Server; port: number; close: () => void }>
   });
 }
 
+/** Connect and wait for connect event */
 function connectClient(port: number): Promise<ClientSocket> {
   return new Promise((resolve) => {
     const socket = ioc(`http://localhost:${port}`, { autoConnect: false });
     socket.connect();
     socket.on('connect', () => resolve(socket));
   });
+}
+
+/** Create socket and register listener BEFORE connecting — prevents snapshot race */
+function connectClientWithListener<T>(
+  port: number,
+  event: string,
+): Promise<{ socket: ClientSocket; eventData: Promise<T> }> {
+  const socket = ioc(`http://localhost:${port}`, { autoConnect: false });
+  const eventData = new Promise<T>((resolve) => {
+    socket.on(event, resolve);
+  });
+  socket.connect();
+  return Promise.resolve({ socket, eventData });
 }
 
 describe('GameRoom', () => {
@@ -38,10 +52,11 @@ describe('GameRoom', () => {
   afterEach(() => close());
 
   it('sends player:snapshot to joining client with their own state', async () => {
-    const client = await connectClient(port);
-    const snapshot = await new Promise<{ players: PlayerState[] }>((resolve) => {
-      client.on('player:snapshot', resolve);
-    });
+    const { socket: client, eventData } = await connectClientWithListener<{ players: PlayerState[] }>(
+      port,
+      'player:snapshot',
+    );
+    const snapshot = await eventData;
     expect(snapshot.players).toHaveLength(1);
     expect(snapshot.players[0].id).toBe(client.id);
     expect(snapshot.players[0].avatar).toMatchObject({
