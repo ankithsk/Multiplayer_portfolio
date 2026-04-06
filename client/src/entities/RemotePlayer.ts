@@ -34,7 +34,9 @@ export class RemotePlayer {
     const mat = new THREE.MeshLambertMaterial({
       color: new THREE.Color(`hsl(${avatar.hue}, 80%, 55%)`),
     });
-    return new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    return mesh;
   }
 
   private buildLabel(name: string): HTMLElement {
