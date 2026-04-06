@@ -42,6 +42,20 @@ export function registerGameRoom(io: Server): void {
     // Broadcast new arrival to everyone else
     socket.broadcast.emit('player:join', player);
 
+    socket.on('player:move', (data: { position: Vector3Like; rotation: number }) => {
+      const p = players.get(socket.id);
+      if (!p) return;
+      p.position = data.position;
+      p.rotation = data.rotation;
+      socket.broadcast.emit('player:move', { id: socket.id, position: p.position, rotation: p.rotation });
+    });
+
+    socket.on('player:chat', (data: { message: string }) => {
+      if (typeof data.message !== 'string' || !data.message.trim()) return;
+      const message = data.message.trim().slice(0, 200);
+      io.emit('player:chat', { id: socket.id, message, timestamp: Date.now() });
+    });
+
     socket.on('disconnect', () => {
       players.delete(socket.id);
       io.emit('player:leave', { id: socket.id });
