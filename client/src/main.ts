@@ -8,6 +8,7 @@ import { ResumeZone } from './zones/ResumeZone.js';
 import { ProjectsZone } from './zones/ProjectsZone.js';
 import { ContactZone } from './zones/ContactZone.js';
 import { InteractionPrompt } from './ui/InteractionPrompt.js';
+import { Telescope } from './scene/Telescope.js';
 import type { PlayerState } from './types.js';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:3001';
@@ -25,6 +26,8 @@ const zones = [
   { zone: new ProjectsZone(sm.scene), label: 'Press E to see projects' },
   { zone: new ContactZone(sm.scene), label: 'Press E to get in touch' },
 ];
+
+const telescope = new Telescope(sm.scene);
 
 let localPlayer: LocalPlayer | null = null;
 const remotePlayers = new Map<string, RemotePlayer>();
@@ -75,6 +78,13 @@ sm.start((delta) => {
     }
   }
   if (!inAnyZone) prompt.hide();
+
+  // Telescope
+  if (localPlayer) {
+    const { inRange, inScope } = telescope.update(localPlayer.position, localPlayer.isInteractKeyPressed);
+    if (inScope) telescope.renderScope(delta);
+    if (inRange && !inAnyZone) prompt.show('Press E to look through telescope');
+  }
 
   for (const rp of remotePlayers.values()) {
     rp.update(sm.camera, sm.renderer);
