@@ -62,7 +62,12 @@ export class ChatBox {
       max-width: 100%; word-break: break-word;
       ${isMe ? 'align-self: flex-end;' : ''}
     `;
-    el.innerHTML = `<span style="color:#ffd580;font-weight:600">${isMe ? 'You' : displayName}:</span> ${msg.message}`;
+    const sender = document.createElement('span');
+    sender.style.cssText = 'color:#ffd580;font-weight:600';
+    sender.textContent = `${isMe ? 'You' : displayName}:`;
+    const text = document.createTextNode(` ${msg.message}`);
+    el.appendChild(sender);
+    el.appendChild(text);
 
     if (this.messages.length >= MAX_MESSAGES) {
       const old = this.messages.shift()!;

@@ -83,7 +83,10 @@ net.onChat = (msg) => {
 };
 
 net.onWorldFull = (message) => {
-  container.innerHTML = `<div style="color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-size:1.4rem;">${message}</div>`;
+  const div = document.createElement('div');
+  div.style.cssText = 'color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-size:1.4rem;';
+  div.textContent = message;
+  container.replaceChildren(div);
 };
 
 sm.start((delta) => {
