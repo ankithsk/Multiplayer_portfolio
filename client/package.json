@@ -14,6 +14,8 @@
   },
   "devDependencies": {
     "@types/three": "^0.163.0",
+    "happy-dom": "^20.8.9",
+    "jsdom": "^29.0.1",
     "typescript": "^5.4.5",
     "vite": "^5.2.0",
     "vitest": "^1.5.0"

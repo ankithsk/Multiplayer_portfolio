@@ -4,7 +4,7 @@ export default defineConfig({
   server: { port: 5173 },
   build: { outDir: 'dist' },
   test: {
-    environment: 'jsdom',
+    environment: 'happy-dom',
     globals: true,
   },
 });
