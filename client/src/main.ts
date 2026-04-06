@@ -3,6 +3,11 @@ import { World } from './scene/World.js';
 import { LocalPlayer } from './entities/LocalPlayer.js';
 import { RemotePlayer } from './entities/RemotePlayer.js';
 import { NetworkManager } from './network/NetworkManager.js';
+import { AboutZone } from './zones/AboutZone.js';
+import { ResumeZone } from './zones/ResumeZone.js';
+import { ProjectsZone } from './zones/ProjectsZone.js';
+import { ContactZone } from './zones/ContactZone.js';
+import { InteractionPrompt } from './ui/InteractionPrompt.js';
 import type { PlayerState } from './types.js';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:3001';
@@ -10,6 +15,16 @@ const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:3001';
 const container = document.getElementById('app')!;
 const sm = new SceneManager(container);
 const world = new World(sm.scene);
+
+const prompt = new InteractionPrompt();
+
+// Zones
+const zones = [
+  { zone: new AboutZone(sm.scene), label: 'Press E to learn about me' },
+  { zone: new ResumeZone(sm.scene), label: 'Press E to open resume' },
+  { zone: new ProjectsZone(sm.scene), label: 'Press E to see projects' },
+  { zone: new ContactZone(sm.scene), label: 'Press E to get in touch' },
+];
 
 let localPlayer: LocalPlayer | null = null;
 const remotePlayers = new Map<string, RemotePlayer>();
@@ -50,6 +65,17 @@ net.onWorldFull = (message) => {
 sm.start((delta) => {
   world.update(delta);
   localPlayer?.update(delta, sm.camera, world.getSurfaceY());
+
+  // Zone proximity + interaction
+  let inAnyZone = false;
+  if (localPlayer) {
+    for (const { zone, label } of zones) {
+      const inRange = zone.update(localPlayer.position, localPlayer.isInteractKeyPressed);
+      if (inRange) { prompt.show(label); inAnyZone = true; }
+    }
+  }
+  if (!inAnyZone) prompt.hide();
+
   for (const rp of remotePlayers.values()) {
     rp.update(sm.camera, sm.renderer);
   }
